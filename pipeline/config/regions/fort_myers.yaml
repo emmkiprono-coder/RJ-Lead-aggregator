@@ -1,0 +1,116 @@
+# Region Configuration: Fort Myers, FL (Lee County)
+region:
+  name: "Fort Myers"
+  slug: "fort_myers_fl"
+  county: "Lee"
+  state: "FL"
+  fips_code: "12071"
+  
+  # Bounding box (approx Lee County)
+  bounding_box:
+    north: 26.80
+    south: 26.35
+    east: -81.60
+    west: -82.20
+
+  # Target zip codes (Fort Myers core + Cape Coral + surrounding)
+  zip_codes:
+    - "33901"
+    - "33902"
+    - "33903"
+    - "33904"
+    - "33905"
+    - "33906"
+    - "33907"
+    - "33908"
+    - "33909"
+    - "33910"
+    - "33911"
+    - "33912"
+    - "33913"
+    - "33914"
+    - "33916"
+    - "33917"
+    - "33919"
+    - "33920"
+    - "33931"
+    - "33936"
+    - "33957"
+    - "33965"
+    - "33966"
+    - "33967"
+    - "33971"
+    - "33990"
+    - "33991"
+    - "33993"
+
+  # Property type filters (null = all)
+  property_type_filter: null  # or ["residential", "commercial", "multi-family"]
+  
+  # Minimum assessed value filter (null = no filter)
+  min_assessed_value: null
+  
+  # Only absentee owners?
+  absentee_only: false
+
+data_sources:
+  # Layer 1: Lee County Property Appraiser
+  lee_county_parcels:
+    enabled: true
+    type: "parcel_csv"
+    description: "Lee County Property Appraiser bulk parcel data"
+    download_url: "https://www.leepa.org/Reports/GISData.aspx"
+    download_instructions: |
+      1. Visit https://www.leepa.org/Reports/GISData.aspx
+      2. Download the "Parcel" dataset (CSV or Shapefile)
+      3. Place the CSV file at: data/fort_myers_fl/parcels.csv
+      Alternative: Use Lee County Open Data Portal if available
+    file_path: "data/fort_myers_fl/parcels.csv"
+    # Column mapping (adjust based on actual CSV headers)
+    column_mapping:
+      parcel_id: "STRAP"
+      owner_name: "OWN_NAME"
+      owner_addr1: "OWN_ADDR1"
+      owner_addr2: "OWN_ADDR2"
+      owner_city: "OWN_CITY"
+      owner_state: "OWN_STATE"
+      owner_zip: "OWN_ZIP"
+      site_addr: "SITUS_ADDR"
+      site_city: "SITUS_CITY"
+      site_state: "SITUS_STATE"
+      site_zip: "SITUS_ZIP"
+      property_type: "DOR_CODE"
+      land_use: "LAND_USE"
+      assessed_value: "JV"
+      taxable_value: "TV"
+      last_sale_date: "SALE_DATE"
+      last_sale_price: "SALE_PRICE"
+      year_built: "YEAR_BUILT"
+      total_sqft: "TOT_LVG_AR"
+      units: "UNITS"
+      legal_desc: "LEGAL1"
+
+  # Layer 2: Sunbiz entity lookup
+  sunbiz:
+    enabled: true
+    type: "sunbiz"
+    description: "Florida Division of Corporations entity search"
+    base_url: "https://search.sunbiz.org"
+    rate_limit_seconds: 3.0
+    max_lookups_per_run: 100
+    notes: |
+      Used to resolve entity/LLC owners to registered agents and
+      principal addresses. Respect rate limits and ToS.
+      For production: buy bulk data file from FL DOS ($50/year).
+
+  # Layer 3: Enrichment (pluggable, stub)
+  enrichment:
+    enabled: false
+    type: "enrichment_api"
+    provider: "stub"
+    api_key_env: "ENRICHMENT_API_KEY"
+    description: "Pluggable enrichment provider (email, phone)"
+    rate_limit_seconds: 1.0
+    notes: |
+      Swap provider to: melissa_data, beenverified, spokeo_api, etc.
+      Each provider connector implements BaseEnrichmentConnector.

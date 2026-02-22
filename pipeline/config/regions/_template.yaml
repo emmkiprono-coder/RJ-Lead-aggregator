@@ -1,0 +1,66 @@
+# Region Configuration Template
+# Copy this file and fill in the values for your target region.
+# Time to configure: ~5 minutes
+
+region:
+  name: "YOUR_CITY_NAME"          # e.g. "Tampa"
+  slug: "your_city_state"          # e.g. "tampa_fl" (lowercase, underscores)
+  county: "YOUR_COUNTY"            # e.g. "Hillsborough"
+  state: "XX"                      # Two-letter state code
+  fips_code: "XXXXX"               # Five-digit FIPS code
+
+  bounding_box:
+    north: 0.0
+    south: 0.0
+    east: 0.0
+    west: 0.0
+
+  zip_codes:
+    - "00000"
+    # Add all target zip codes
+
+  property_type_filter: null       # null = all, or list: ["residential", "commercial"]
+  min_assessed_value: null          # null = no filter, or integer
+  absentee_only: false
+
+data_sources:
+  county_parcels:
+    enabled: true
+    type: "parcel_csv"
+    download_url: "https://your-county-gis-site.gov/download"
+    download_instructions: |
+      1. Visit the county GIS/Property Appraiser site
+      2. Download the parcel dataset (CSV preferred)
+      3. Place at: data/your_city_state/parcels.csv
+    file_path: "data/your_city_state/parcels.csv"
+    column_mapping:
+      parcel_id: "PARCEL_ID"       # Adjust to match your CSV column names
+      owner_name: "OWNER_NAME"
+      owner_addr1: "OWNER_ADDR"
+      owner_city: "OWNER_CITY"
+      owner_state: "OWNER_STATE"
+      owner_zip: "OWNER_ZIP"
+      site_addr: "SITE_ADDR"
+      site_city: "SITE_CITY"
+      site_state: "SITE_STATE"
+      site_zip: "SITE_ZIP"
+      property_type: "PROPERTY_TYPE"
+      assessed_value: "ASSESSED_VALUE"
+      last_sale_date: "SALE_DATE"
+      last_sale_price: "SALE_PRICE"
+      year_built: "YEAR_BUILT"
+      total_sqft: "SQFT"
+      units: "UNITS"
+
+  sunbiz:
+    enabled: false                  # Set true for FL regions only
+    type: "sunbiz"
+    base_url: "https://search.sunbiz.org"
+    rate_limit_seconds: 3.0
+    max_lookups_per_run: 100
+
+  enrichment:
+    enabled: false
+    type: "enrichment_api"
+    provider: "stub"
+    api_key_env: "ENRICHMENT_API_KEY"

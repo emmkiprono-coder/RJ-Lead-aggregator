@@ -1,0 +1,38 @@
+# Global source configuration
+# Per-source credentials and rate limits
+
+connectors:
+  parcel_csv:
+    class: "connectors.parcel_csv.ParcelCSVConnector"
+    description: "Ingests county property appraiser CSV exports"
+    requires_download: true
+
+  sunbiz:
+    class: "connectors.sunbiz.SunbizConnector"
+    description: "Florida Division of Corporations entity lookup"
+    base_url: "https://search.sunbiz.org"
+    rate_limit_seconds: 3.0
+    robots_txt_respected: true
+
+  enrichment_api:
+    class: "connectors.enrichment_stub.EnrichmentStubConnector"
+    description: "Pluggable enrichment (email/phone)"
+    api_key_env: "ENRICHMENT_API_KEY"
+
+# Compliance settings
+compliance:
+  can_spam:
+    include_unsubscribe_note: true
+    note: "Emails obtained from public records or licensed data. Recipients may opt out."
+  tcpa:
+    include_consent_note: true
+    note: "Phone numbers from public records. Obtain express consent before calling/texting."
+  scraping:
+    respect_robots_txt: true
+    respect_tos: true
+    never_scrape:
+      - "whitepages.com"
+      - "spokeo.com"
+      - "beenverified.com"
+      - "truepeoplesearch.com"
+    notes: "Never scrape people-search sites. Use licensed API access only."
